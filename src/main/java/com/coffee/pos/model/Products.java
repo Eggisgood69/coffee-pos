@@ -12,6 +12,7 @@ public class Products {
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
 
+    private String code;
     private String name;
     private String description;
 

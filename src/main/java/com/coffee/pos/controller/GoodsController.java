@@ -3,10 +3,12 @@ package com.coffee.pos.controller;
 import com.coffee.pos.dto.CommonListResponse;
 import com.coffee.pos.dto.CommonObjectResponse;
 import com.coffee.pos.dto.goods.CreateGoodsDTO;
+import com.coffee.pos.dto.goods.RestockDTO;
 import com.coffee.pos.dto.goods.UpdateGoodsDTO;
 import com.coffee.pos.enums.CommonStatus;
 import com.coffee.pos.model.Goods;
 import com.coffee.pos.service.GoodsService;
+import com.coffee.pos.service.StockService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 public class GoodsController {
 
     @Autowired private GoodsService goodsService;
+    @Autowired private StockService stockService;
 
     @GetMapping
     public ResponseEntity<CommonListResponse<Goods>> getGoods(
@@ -73,6 +76,13 @@ public class GoodsController {
         CommonObjectResponse response =
                 new CommonObjectResponse("Success", CommonStatus.SUCCESS, newGoods);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+    @PostMapping("/{id}/restock")
+    public ResponseEntity<CommonObjectResponse> restock(
+            @PathVariable Long id, @Valid @RequestBody RestockDTO restock) {
+        Goods goods = stockService.restock(id, restock.getAmount());
+        return ResponseEntity.ok(new CommonObjectResponse("Success", CommonStatus.SUCCESS, goods));
     }
 
     @PatchMapping("/{id}")
