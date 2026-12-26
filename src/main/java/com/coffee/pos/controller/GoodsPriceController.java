@@ -6,23 +6,20 @@ import com.coffee.pos.dto.goods_price.CreateGoodsPriceDTO;
 import com.coffee.pos.enums.CommonStatus;
 import com.coffee.pos.model.GoodsPrice;
 import com.coffee.pos.service.GoodsPriceService;
+import java.time.LocalDateTime;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
-
-import java.time.LocalDateTime;
-
 
 @RestController
 @RequestMapping("api/v1/good_price")
 public class GoodsPriceController {
-    @Autowired
-    GoodsPriceService goodsPriceService;
+    @Autowired GoodsPriceService goodsPriceService;
 
     @GetMapping("/{id}")
     public ResponseEntity<CommonObjectResponse> getGoodsPriceById(@PathVariable String id) {
@@ -48,8 +45,9 @@ public class GoodsPriceController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
-    //[Feature] Add goods_price get all and patch #1
-    //新增取得goods_price list，需要有分頁、排序和以goods_id 搜尋，patch 更新只能夠更新price，並且需要更新update_at
+
+    // [Feature] Add goods_price get all and patch #1
+    // 新增取得goods_price list，需要有分頁、排序和以goods_id 搜尋，patch 更新只能夠更新price，並且需要更新update_at
     @GetMapping
     public ResponseEntity<CommonListResponse<GoodsPrice>> getGoodsPrices(
             @RequestParam(required = false) String goods_id,

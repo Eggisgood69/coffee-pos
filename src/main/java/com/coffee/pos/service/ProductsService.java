@@ -3,18 +3,16 @@ package com.coffee.pos.service;
 import com.coffee.pos.dto.products.CreateProductsDTO;
 import com.coffee.pos.model.Products;
 import com.coffee.pos.repository.ProductsRepository;
+import java.time.LocalDateTime;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-
 @Service
 public class ProductsService {
 
-    @Autowired
-    private ProductsRepository productsRepository;
+    @Autowired private ProductsRepository productsRepository;
 
     public Page<Products> getAll(Pageable pageable) {
         return productsRepository.findAll(pageable);
@@ -46,4 +44,3 @@ public class ProductsService {
         return newProducts;
     }
 }
-

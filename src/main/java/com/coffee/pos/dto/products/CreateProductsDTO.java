@@ -7,4 +7,3 @@ public class CreateProductsDTO {
     private String name;
     private String description;
 }
-

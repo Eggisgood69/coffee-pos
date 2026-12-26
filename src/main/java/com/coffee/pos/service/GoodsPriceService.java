@@ -52,9 +52,11 @@ public class GoodsPriceService {
     public Page<GoodsPrice> findByGoodsById(String id, Pageable pageable) {
         return goodsPriceRepository.findByGoodsIdContaining(id, pageable);
     }
-    public Page<GoodsPrice>getAll(Pageable pageable) {
+
+    public Page<GoodsPrice> getAll(Pageable pageable) {
         return goodsPriceRepository.findAll(pageable);
     }
+
     public void update(GoodsPrice existingGoodsPrice) {
         goodsPriceRepository.save(existingGoodsPrice);
     }
