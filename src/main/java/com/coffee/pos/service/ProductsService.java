@@ -27,7 +27,7 @@ public class ProductsService {
         return productsRepository.save(products);
     }
 
-    public Products findById(String id) {
+    public Products findById(Long id) {
         return productsRepository.findById(id).orElse(null);
     }
 

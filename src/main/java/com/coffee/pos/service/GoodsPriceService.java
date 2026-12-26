@@ -30,13 +30,13 @@ public class GoodsPriceService {
         }
     }
 
-    public GoodsPrice queryById(String id) {
+    public GoodsPrice queryById(Long id) {
         logger.info("[GoodsPrice][queryById] User use {} to search from id.", id);
         return goodsPriceRepository.findById(id).orElse(null);
     }
 
     private GoodsPrice mapToEntity(CreateGoodsPriceDTO createGoodsPriceDTO) {
-        Goods goods = goodsService.findById(createGoodsPriceDTO.getGoods_id().toString());
+        Goods goods = goodsService.findById(createGoodsPriceDTO.getGoods_id());
         if (goods != null) {
             return GoodsPrice.builder()
                     .goods(goods)
@@ -49,8 +49,8 @@ public class GoodsPriceService {
         }
     }
 
-    public Page<GoodsPrice> findByGoodsById(String id, Pageable pageable) {
-        return goodsPriceRepository.findByGoodsIdContaining(id, pageable);
+    public Page<GoodsPrice> findByGoodsId(Long goodsId, Pageable pageable) {
+        return goodsPriceRepository.findByGoodsId(goodsId, pageable);
     }
 
     public Page<GoodsPrice> getAll(Pageable pageable) {

@@ -1,6 +1,7 @@
 package com.coffee.pos.model;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,7 +23,7 @@ public class GoodsPrice {
     @JoinColumn(name = "goods_id")
     private Goods goods;
 
-    private Integer price;
+    private BigDecimal price;
 
     private LocalDateTime createAt;
     private LocalDateTime updateAt;

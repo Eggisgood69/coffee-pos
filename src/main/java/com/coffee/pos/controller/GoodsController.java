@@ -3,9 +3,13 @@ package com.coffee.pos.controller;
 import com.coffee.pos.dto.CommonListResponse;
 import com.coffee.pos.dto.CommonObjectResponse;
 import com.coffee.pos.dto.goods.CreateGoodsDTO;
+import com.coffee.pos.dto.goods.UpdateGoodsDTO;
 import com.coffee.pos.enums.CommonStatus;
 import com.coffee.pos.model.Goods;
 import com.coffee.pos.service.GoodsService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.time.LocalDateTime;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -25,8 +29,8 @@ public class GoodsController {
     @GetMapping
     public ResponseEntity<CommonListResponse<Goods>> getGoods(
             @RequestParam(required = false) String name,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "1") @Min(1) int page,
+            @RequestParam(defaultValue = "10") @Min(1) @Max(100) int size,
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDirection) {
 
@@ -52,43 +56,46 @@ public class GoodsController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CommonObjectResponse> getGoodsById(@PathVariable String id) {
+    public ResponseEntity<CommonObjectResponse> getGoodsById(@PathVariable Long id) {
         Goods goods = goodsService.findById(id);
+        if (goods == null) {
+            return ResponseEntity.notFound().build();
+        }
         CommonObjectResponse response =
                 new CommonObjectResponse("Success", CommonStatus.SUCCESS, goods);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PostMapping
-    public ResponseEntity<CommonObjectResponse> saveGoods(@RequestBody CreateGoodsDTO goods) {
+    public ResponseEntity<CommonObjectResponse> saveGoods(
+            @Valid @RequestBody CreateGoodsDTO goods) {
         Goods newGoods = goodsService.save(goods);
         CommonObjectResponse response =
                 new CommonObjectResponse("Success", CommonStatus.SUCCESS, newGoods);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    @PatchMapping("{id}")
+    @PatchMapping("/{id}")
     public ResponseEntity<CommonObjectResponse> updateGoods(
-            @RequestParam String id, @RequestBody CreateGoodsDTO createGoodsDTO) {
+            @PathVariable Long id, @Valid @RequestBody UpdateGoodsDTO updateGoodsDTO) {
         Goods existGoods = goodsService.findById(id);
         if (existGoods == null) {
             return ResponseEntity.notFound().build();
         }
-        if (createGoodsDTO.getName() != null) {
-            existGoods.setName(createGoodsDTO.getName());
+        if (updateGoodsDTO.getName() != null) {
+            existGoods.setName(updateGoodsDTO.getName());
         }
-        if (createGoodsDTO.getAmount() != null) {
-            existGoods.setAmount(createGoodsDTO.getAmount());
+        if (updateGoodsDTO.getAmount() != null) {
+            existGoods.setAmount(updateGoodsDTO.getAmount());
         }
-        if (createGoodsDTO.getDescription() != null) {
-            existGoods.setDescription(createGoodsDTO.getDescription());
+        if (updateGoodsDTO.getDescription() != null) {
+            existGoods.setDescription(updateGoodsDTO.getDescription());
         }
-        if (createGoodsDTO.getGoodsUnit() != null) {
-            existGoods.setGoodsUnit(createGoodsDTO.getGoodsUnit());
+        if (updateGoodsDTO.getGoodsUnit() != null) {
+            existGoods.setGoodsUnit(updateGoodsDTO.getGoodsUnit());
         }
         existGoods.setUpdateAt(LocalDateTime.now());
         existGoods = goodsService.save(existGoods);
-        System.out.println(existGoods);
         CommonObjectResponse response =
                 new CommonObjectResponse("Success", CommonStatus.SUCCESS, existGoods);
         return new ResponseEntity<>(response, HttpStatus.OK);

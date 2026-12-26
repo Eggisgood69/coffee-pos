@@ -1,9 +1,15 @@
 package com.coffee.pos.dto.goods_price;
 
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 import lombok.Data;
 
 @Data
 public class CreateGoodsPriceDTO {
-    Integer goods_id;
-    Integer price;
+    @NotNull Long goods_id;
+
+    @NotNull
+    @DecimalMin("0")
+    @Digits(integer = 8, fraction = 2)
+    BigDecimal price;
 }

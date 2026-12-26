@@ -2,11 +2,11 @@ spring:
   application:
     name: coffee-pos
   jpa:
-    show-sql: true
+    show-sql: ${JPA_SHOW_SQL:false}
   datasource:
-    url: jdbc:mysql://localhost:3307/coffee-pos
-    username: root
-    password: my-secret-pw
+    url: ${DB_URL:jdbc:mysql://localhost:3307/coffee-pos}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:my-secret-pw}
     driver-class-name: com.mysql.cj.jdbc.Driver
   flyway:
     baselineOnMigrate: false
@@ -24,7 +24,9 @@ server:
 logging:
   level:
     root: INFO
-    com.coffee.pos: DEBUG
+    com.coffee.pos: ${APP_LOG_LEVEL:INFO}
+    # 違反唯一鍵時會把衝突值（例如 email）寫入日誌；改由 GlobalExceptionHandler 記錄
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "OFF"
   file:
     name: logs/application.log
     path: logs
