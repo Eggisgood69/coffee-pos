@@ -14,6 +14,12 @@ spring:
     serialization:
       FAIL_ON_EMPTY_BEANS: false
 
+# API 共用帳密；密碼沒有預設值，未設定時拒絕啟動
+pos:
+  api:
+    username: ${POS_API_USERNAME:pos}
+    password: ${POS_API_PASSWORD:}
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html

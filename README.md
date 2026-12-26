@@ -5,6 +5,7 @@ This project is a Coffee POS (Point of Sale) system built with Spring Boot 3.5 a
 - Spring DevTools
 - Lombok
 - Spring Web
+- Spring Security
 - Spring Data JPA
 - Flyway
 - MySQL
@@ -74,10 +75,21 @@ The defaults in `src/main/resources/application.yml` are for local development o
 | `DB_URL` | `jdbc:mysql://localhost:3307/coffee-pos` | JDBC URL |
 | `DB_USERNAME` | `root` | Database user (use a least-privilege account in production) |
 | `DB_PASSWORD` | `my-secret-pw` | Database password |
+| `POS_API_USERNAME` | `pos` | Shared API user |
+| `POS_API_PASSWORD` | none, **required** | Shared API password (at most 72 bytes). The application refuses to start without it |
 | `JPA_SHOW_SQL` | `false` | Print SQL statements |
 | `APP_LOG_LEVEL` | `INFO` | Log level of `com.coffee.pos` |
 
-> **Warning:** the API has no authentication yet. Do not expose it to an untrusted network.
+### Authentication
+Every endpoint except `/api/v1/health` and `/api/v2/health` requires HTTP Basic authentication, including Swagger UI:
+
+```bash
+export POS_API_PASSWORD='choose-a-strong-password'
+make dev
+curl -u "pos:$POS_API_PASSWORD" http://localhost:8081/api/products
+```
+
+HTTP Basic does not encrypt the password. Put the application behind HTTPS outside of local development.
 
 ### Building and Running the Application
 To build and run the application, use the following Makefile commands:
