@@ -5,6 +5,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface GoodsPriceRepository extends JpaRepository<GoodsPrice, String> {
-    Page<GoodsPrice> findByGoodsIdContaining(String id, Pageable pageable);
+public interface GoodsPriceRepository extends JpaRepository<GoodsPrice, Long> {
+    Page<GoodsPrice> findByGoodsId(Long goodsId, Pageable pageable);
 }

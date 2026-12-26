@@ -1,6 +1,6 @@
 # Coffee POS System
 
-This project is a Coffee POS (Point of Sale) system built with Spring Boot 3.4.0 and Java 17. It includes features such as accounting, checkout, and inventory management. The project is initialized using Spring Initializr with the following dependencies:
+This project is a Coffee POS (Point of Sale) system built with Spring Boot 3.5 and Java 17. It includes features such as accounting, checkout, and inventory management. The project is initialized using Spring Initializr with the following dependencies:
 
 - Spring DevTools
 - Lombok
@@ -64,40 +64,32 @@ pos/
 Before running the application, you need to set up a MySQL database using Docker. Use the following command to start a MySQL container:
 
 ```bash
-docker run --name mysql-container -e MYSQL_ROOT_PASSWORD=my-secret-pw -p 3306:3306 -d mysql:latest
+docker run --name mysql-container -e MYSQL_ROOT_PASSWORD=my-secret-pw -e MYSQL_DATABASE=coffee-pos -p 3307:3306 -d mysql:latest
 ```
 
 ### Application Configuration
-Configure the database connection in `src/main/resources/application.properties` or `src/main/resources/application.yml`:
+The defaults in `src/main/resources/application.yml` are for local development only. Override them with environment variables everywhere else:
 
-`src/main/resources/application.properties`
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DB_URL` | `jdbc:mysql://localhost:3307/coffee-pos` | JDBC URL |
+| `DB_USERNAME` | `root` | Database user (use a least-privilege account in production) |
+| `DB_PASSWORD` | `my-secret-pw` | Database password |
+| `POS_API_USERNAME` | `pos` | Shared API user |
+| `POS_API_PASSWORD` | none, **required** | Shared API password (at most 72 bytes). The application refuses to start without it |
+| `JPA_SHOW_SQL` | `false` | Print SQL statements |
+| `APP_LOG_LEVEL` | `INFO` | Log level of `com.coffee.pos` |
+
+### Authentication
+Every endpoint except `/api/v1/health` and `/api/v2/health` requires HTTP Basic authentication, including Swagger UI:
+
+```bash
+export POS_API_PASSWORD='choose-a-strong-password'
+make dev
+curl -u "pos:$POS_API_PASSWORD" http://localhost:8081/api/products
 ```
-spring.datasource.url=jdbc:mysql://localhost:3306/pos
-spring.datasource.username=root
-spring.datasource.password=my-secret-pw
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-
-spring.flyway.baselineOnMigrate=true
-```
-`src/main/resources/application.yml`
-
-```yml
-spring:
-  application:
-    name: Coffee_pos
-  jpa:
-    show-sql: true
-  datasource:
-    url: jdbc:mysql://localhost:3306/Coffee_pos
-    username: root
-    password: my-secret-pw
-    driver-class-name: com.mysql.cj.jdbc.Driver
-  flyway:
-    baselineOnMigrate: true
-```
+HTTP Basic does not encrypt the password. Put the application behind HTTPS outside of local development.
 
 ### Building and Running the Application
 To build and run the application, use the following Makefile commands:
@@ -136,12 +128,13 @@ make run
 #### Health Check
 Check if the application is running by accessing the following endpoint:
 ```
-GET /health
+GET /api/v2/health
 ```
 Response:
 ```json
 {
-  "status": "Application is running"
+  "message": "success",
+  "status": "SUCCESS"
 }
 ```
 
@@ -151,7 +144,6 @@ This project uses the following key dependencies:
 * **Spring Boot DevTool**s**: Provides hot-reloading and other development features.
 * **Lombok**: Reduces boilerplate code by generating getters, setters, and constructors.
 * **Spring Web**: Enables building RESTful web services.
-* **Spring Security**: Provides security features such as authentication and authorization.
 * **Spring Data JPA**: Simplifies data access using JPA (Java Persistence API).
 * **Flyway**: Manages database migrations.
 * **MySQL**: Used as the database for this application.
