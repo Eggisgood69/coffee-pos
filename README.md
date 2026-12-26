@@ -77,6 +77,7 @@ The defaults in `src/main/resources/application.yml` are for local development o
 | `DB_PASSWORD` | `my-secret-pw` | Database password |
 | `POS_API_USERNAME` | `pos` | Shared API user |
 | `POS_API_PASSWORD` | none, **required** | Shared API password (at most 72 bytes). The application refuses to start without it |
+| `POS_CORS_ALLOWED_ORIGINS` | none | Comma-separated origins of the front end, e.g. `https://pos.example.com`. Needed when it is served from another domain |
 | `JPA_SHOW_SQL` | `false` | Print SQL statements |
 | `APP_LOG_LEVEL` | `INFO` | Log level of `com.coffee.pos` |
 
@@ -137,6 +138,25 @@ Response:
   "status": "SUCCESS"
 }
 ```
+
+#### Orders
+`POST /api/v1/orders` creates an order and deducts the ingredients in one transaction:
+```json
+{
+  "requestId": "5f0c7d0e-6a55-4b0c-9a51-0d6c1f1f2a34",
+  "expectedTotal": 140,
+  "items": [
+    { "productCode": "latte", "size": "中", "temperature": "冰", "sugarLevel": "無糖", "iceLevel": "微冰" }
+  ]
+}
+```
+* Prices come from the database (`product_price`, plus 20 for `中` and 40 for `大`). The order is refused with 409 if `expectedTotal` differs or an ingredient is short.
+* Sending the same `requestId` again returns the existing order instead of creating a second one.
+
+`GET /api/v1/orders?page=1&size=20&from=2026-01-01T00:00:00Z&to=2026-01-02T00:00:00Z` lists orders, newest first. `from` is inclusive, `to` is exclusive, and both are optional.
+
+#### Restock
+`POST /api/v1/goods/{id}/restock` with `{"amount": 500}` adds to the current stock.
 
 ### Additional Information
 This project uses the following key dependencies:

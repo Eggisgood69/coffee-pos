@@ -4,6 +4,7 @@ import com.coffee.pos.dto.CommonResponse;
 import com.coffee.pos.enums.CommonStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,13 +21,19 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.util.StringUtils;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /** 以一組共用帳密（HTTP Basic）保護所有端點，只有 health 公開。 */
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper)
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            ObjectMapper objectMapper,
+            @Value("${pos.cors.allowed-origins}") List<String> allowedOrigins)
             throws Exception {
         AuthenticationEntryPoint unauthorized = unauthorizedEntryPoint(objectMapper);
         return http.authorizeHttpRequests(
@@ -35,6 +42,7 @@ public class SecurityConfig {
                                         .permitAll()
                                         .anyRequest()
                                         .authenticated())
+                .cors(cors -> cors.configurationSource(corsSource(allowedOrigins)))
                 .httpBasic(basic -> basic.authenticationEntryPoint(unauthorized))
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(unauthorized))
                 .sessionManagement(
@@ -42,6 +50,19 @@ public class SecurityConfig {
                 // 不使用 cookie session；寫入端點只收 JSON 或 PATCH，跨站請求會被 CORS preflight 擋下
                 .csrf(AbstractHttpConfigurer::disable)
                 .build();
+    }
+
+    /** 只允許清單內的前端網域跨站呼叫；清單為空時不送出任何 CORS 標頭。 */
+    private static CorsConfigurationSource corsSource(List<String> allowedOrigins) {
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        if (!allowedOrigins.isEmpty()) {
+            CorsConfiguration config = new CorsConfiguration();
+            config.setAllowedOrigins(allowedOrigins);
+            config.setAllowedMethods(List.of("GET", "POST", "PATCH"));
+            config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+            source.registerCorsConfiguration("/api/**", config);
+        }
+        return source;
     }
 
     @Bean

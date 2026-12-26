@@ -67,6 +67,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.CONFLICT);
     }
 
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<CommonResponse> handleApiException(ApiException ex) {
+        return new ResponseEntity<>(failed(ex.getMessage()), ex.getStatus());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<CommonResponse> handleUnexpected(Exception ex) {
         log.error("Unhandled exception", ex);

@@ -19,6 +19,9 @@ pos:
   api:
     username: ${POS_API_USERNAME:pos}
     password: ${POS_API_PASSWORD:}
+  # 允許跨站呼叫 API 的前端網址，以逗號分隔
+  cors:
+    allowed-origins: ${POS_CORS_ALLOWED_ORIGINS:}
 
 springdoc:
   swagger-ui:
